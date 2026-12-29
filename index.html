@@ -1061,16 +1061,16 @@
         images[k] = im;
       });
       const REWARD_POOL = [
-        { img: images.r1, points: 3 },
-        { img: images.r2, points: 3 },
-        { img: images.r3, points: 3 },
-        { img: images.r4, points: 7 },
-        { img: images.r5, points: 7 },
-        { img: images.r6, points: 7 },
-        { img: images.r7, points: 7 },
-        { img: images.r8, points: 7 },
-        { img: images.r9, points: 11 },
-        { img: images.r10, points: 11 }
+        { img: images.r1, points: 6 },
+        { img: images.r2, points: 6 },
+        { img: images.r3, points: 6 },
+        { img: images.r4, points: 5 },
+        { img: images.r5, points: 5 },
+        { img: images.r6, points: 5 },
+        { img: images.r7, points: 5 },
+        { img: images.r8, points: 5 },
+        { img: images.r9, points: 7 },
+        { img: images.r10, points: 7 }
       ];
 
       // Storage helpers
@@ -1996,17 +1996,17 @@
         ctx.save();
         ctx.translate(r.x, r.y);
 
-        const isEleven = r.points === 11;
-        const isSeven = r.points === 7;
-        const halo = ctx.createRadialGradient(0, 0, rad * 0.5, 0, 0, rad * (isEleven ? 1.7 : 1.55));
-        halo.addColorStop(0, isEleven ? 'rgba(34, 211, 238, 0.95)' : (isSeven ? 'rgba(192, 132, 252, 0.92)' : 'rgba(253, 224, 71, 0.85)'));
-        halo.addColorStop(1, isEleven ? 'rgba(6, 182, 212, 0)' : (isSeven ? 'rgba(168, 85, 247, 0)' : 'rgba(253, 224, 71, 0)'));
+        const isTop = r.points >= 7;
+        const isMid = r.points === 6;
+        const halo = ctx.createRadialGradient(0, 0, rad * 0.5, 0, 0, rad * (isTop ? 1.7 : 1.55));
+        halo.addColorStop(0, isTop ? 'rgba(34, 211, 238, 0.95)' : (isMid ? 'rgba(253, 224, 71, 0.85)' : 'rgba(192, 132, 252, 0.92)'));
+        halo.addColorStop(1, isTop ? 'rgba(6, 182, 212, 0)' : (isMid ? 'rgba(253, 224, 71, 0)' : 'rgba(168, 85, 247, 0)'));
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(0, 0, rad * (isEleven ? 1.7 : 1.55), 0, Math.PI * 2);
+        ctx.arc(0, 0, rad * (isTop ? 1.7 : 1.55), 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = isEleven ? '#06b6d4' : (isSeven ? '#a855f7' : '#facc15');
+        ctx.fillStyle = isTop ? '#06b6d4' : (isMid ? '#facc15' : '#a855f7');
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -2025,8 +2025,8 @@
           ctx.restore();
         }
 
-        // Small point badge pill (+3, +7 or +11)
-        ctx.fillStyle = isEleven ? '#155e75' : (isSeven ? '#6b21a8' : '#b45309');
+        // Small point badge pill (+5, +6 or +7)
+        ctx.fillStyle = isTop ? '#155e75' : (isMid ? '#b45309' : '#6b21a8');
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         drawRoundedRectPath(-15, rad - 8, 30, 16, 8);
@@ -2270,22 +2270,22 @@
               if (dx * dx + dy * dy <= hitDist * hitDist) {
                 r.collected = true;
                 bonusCount++;
-                const basePts = r.points || 3;
+                const basePts = r.points || 5;
                 const is2x = doubleTimer > 0;
                 const shownPts = is2x ? basePts * 2 : basePts;
                 bird.happyTimer = basePts >= 7 ? 1.15 : 0.95;
                 bumpScore(basePts);
                 sound.playBonus();
-                const pColors = basePts >= 11
+                const pColors = basePts >= 7
                   ? ['#22d3ee', '#67e8f9', '#facc15', '#ffffff', '#f472b6']
-                  : (basePts >= 7
-                    ? ['#c084fc', '#e879f9', '#facc15', '#ffffff', '#38bdf8']
-                    : ['#facc15', '#fef08a', '#f472b6', '#ffffff', '#38bdf8']);
-                spawnParticles(r.x, r.y, basePts >= 11 ? 34 : (basePts >= 7 ? 28 : 22), pColors, basePts >= 11 ? 310 : (basePts >= 7 ? 280 : 240));
+                  : (basePts === 6
+                    ? ['#facc15', '#fef08a', '#f472b6', '#ffffff', '#38bdf8']
+                    : ['#c084fc', '#e879f9', '#facc15', '#ffffff', '#38bdf8']);
+                spawnParticles(r.x, r.y, basePts >= 7 ? 32 : (basePts === 6 ? 26 : 22), pColors, basePts >= 7 ? 300 : (basePts === 6 ? 260 : 240));
                 floatingTexts.push({
                   x: r.x, y: r.y - 22, vy: -86,
                   text: (is2x ? '2X! +' : 'HUHUUUU! +') + shownPts,
-                  color: is2x ? '#fb923c' : (basePts >= 11 ? '#22d3ee' : (basePts >= 7 ? '#e879f9' : '#fde047')),
+                  color: is2x ? '#fb923c' : (basePts >= 7 ? '#22d3ee' : (basePts === 6 ? '#fde047' : '#e879f9')),
                   life: 1.1, maxLife: 1.1
                 });
                 if (state === 'milestone') {
